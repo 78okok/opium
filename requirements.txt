@@ -1,0 +1,8 @@
+# Opium — Crypto Trading Agent (backend)
+# Pure-Python deps only (no compiled extensions) so it installs cleanly with:
+#   pip install --break-system-packages -r requirements.txt
+fastapi==0.139.2
+uvicorn==0.34.0
+sqlalchemy==2.0.51
+pydantic==2.13.4
+pyjwt==2.10.1
