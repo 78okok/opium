@@ -7,9 +7,6 @@ remembers the outcome of every signal in a **memory** store, and runs an
 **auto-improvement + scoring loop** that grades each module 0–10 and tunes
 parameters until everything is ≥ 9/10.
 
-> Status: backend (engine + API + persistence + loop) is complete and tested.
-> A polished React/Vite frontend is the next workstream (see *Frontend* below).
-
 ## The 7 modules (all implemented in `backend/app/engine/`)
 
 | # | Module | File | Role |
@@ -63,11 +60,37 @@ Engine: `signals/analyze` (MTF view, no persistence), `signals/generate`
 
 Default login after seeding: **admin@opium.ai / admin1234**.
 
+## Frontend (React + Vite + Tailwind)
+
+A polished SPA in `frontend/` is served by FastAPI (it mounts `frontend/dist`
+automatically when present):
+
+- **Sidebar navigation** — Dashboard, Signals, Strategies, Backtests, Trades,
+  Memory, Improvement, Levels/S&R, Market, Engine Loop.
+- **Auth** — JWT login (PBKDF2), persisted in `localStorage`.
+- **Dashboard** — KPI stats, live module score bars (0–10), engine-loop status,
+  recent signals/trades, memory win-rate.
+- **CRUD flows** — Signals (generate from engine, MTF analyze modal, manual
+  create, optimistic delete), Strategies, Trades, Levels, Backtests (run
+  walk-forward) — all with **empty states**, **loading spinners** and
+  **optimistic updates**.
+- **Memory** — outcomes by signal type + rolling outcome log.
+- **Improvement / Engine** — live scores, improvement log (the *why*), and loop
+  controls (start/stop, auto-improve, interval, run-one-tick).
+- **Market** — candlestick + session-VWAP chart per symbol/timeframe.
+- Responsive (collapsible sidebar on mobile), dark theme.
+
 ## Run
 
 ```bash
+# Backend
 pip install --break-system-packages -r requirements.txt
 python3 -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+
+# Frontend (dev)
+cd frontend && npm install && npm run dev        # http://localhost:5173 (proxies /api -> :8000)
+# or build and let FastAPI serve it
+cd frontend && npm install && npm run build      # writes frontend/dist; restart uvicorn to mount it
 ```
 
 The DB is created and seeded automatically on first start (admin, symbols,
@@ -89,12 +112,7 @@ backend/app/
     memory.py backtest.py scorer.py improvement.py loop.py
   routers/           auth, market, api (resources + research + dashboard)
   seed.py main.py
+frontend/
+  src/
+    api.ts auth.tsx App.tsx components/ pages/
 ```
-
-## Frontend (next workstream)
-
-A React + Vite + Tailwind dashboard is planned: sidebar nav, login, dashboard
-with live KPIs / score-cards / loop status, Signals (MTF view + CRUD),
-Strategies, Backtests, Trades, Memory, Improvement log, Levels, and Engine
-control — with empty/loading states, optimistic updates and responsive layout,
-served by mounting `frontend/dist` in `main.py`.
